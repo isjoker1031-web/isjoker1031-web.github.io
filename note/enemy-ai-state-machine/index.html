@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「追いかけてくる敵」のAIを、NavMeshAgentだけで作る話 | どんぐりラボ</title>
+<meta name="description" content="巡回→気配察知→追跡→見失って捜索。Unity標準のNavMeshAgentだけで作る、追加ペイドアセット不要のホラー敵AIステートマシンの設計と、実装でハマった罠を解説。">
+<meta property="og:title" content="「追いかけてくる敵」のAIを、NavMeshAgentだけで作る話">
+<meta property="og:description" content="視界コーン・聴覚（ノイズ）・4状態のステートマシンだけで、ちゃんと怖い追跡AIになる。Unity標準機能のみで作った設計メモ。">
+<meta property="og:image" content="https://isjoker1031-web.github.io/note/enemy-ai-state-machine/img/caught.jpg">
+<meta property="og:type" content="article">
+<style>
+  :root{
+    --bg:#0a0c14; --bg2:#10131f; --card:#141827; --line:#232941; --text:#eceef6; --muted:#949cb4;
+    --pink:#ff90e8; --violet:#7c6cff; --cyan:#4dd0e1; --green:#34d399; --amber:#fbbf24; --red:#f87171;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;line-height:1.85;font-size:15.5px}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px 100px}
+  header.top{padding:26px 0;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+  .brand .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--pink),var(--violet));display:flex;align-items:center;justify-content:center;font-weight:800;color:#0a0c14;flex-shrink:0}
+  .brand b{font-size:14.5px}
+  .eyebrow{color:var(--violet);font-size:12px;font-weight:700;letter-spacing:2px;margin:36px 0 10px}
+  h1{font-size:27px;line-height:1.4;margin:0 0 14px;letter-spacing:-.01em}
+  .meta{color:var(--muted);font-size:13px;margin-bottom:28px}
+  .hero{width:100%;border-radius:14px;border:1px solid var(--line);margin:0 0 32px;display:block;background:var(--bg2)}
+  h2{font-size:19px;margin:44px 0 14px;padding-top:20px;border-top:1px solid var(--line);letter-spacing:-.005em}
+  p{margin:0 0 16px;color:#dfe2ee}
+  img.fig{width:100%;border-radius:10px;border:1px solid var(--line);margin:6px 0 4px;display:block}
+  .cap{color:var(--muted);font-size:12.5px;margin:0 0 22px}
+  pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.7;color:#c9d0e6}
+  code{font-family:"SF Mono",Menlo,monospace}
+  .figgrid{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 22px}
+  .figgrid .col{flex:1;min-width:220px}
+  .figgrid img{width:100%;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:6px}
+  .warn{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.35);border-radius:10px;padding:14px 16px;margin:0 0 22px;font-size:14px;color:#f3c9c9}
+  .warn b{color:var(--red)}
+  .cta{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:34px 0;display:flex;flex-direction:column;gap:12px}
+  .cta.split{flex-direction:row;flex-wrap:wrap;gap:14px}
+  .cta .item{flex:1;min-width:220px}
+  .cta h3{margin:0 0 6px;font-size:15px}
+  .cta p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+  .btn{display:inline-block;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;text-decoration:none}
+  .btn.primary{background:linear-gradient(90deg,var(--pink),var(--violet));color:#0a0c14}
+  .btn.ghost{border:1px solid var(--line);color:var(--text)}
+  footer{border-top:1px solid var(--line);margin-top:50px;padding-top:24px;color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--muted)}
+  a{color:var(--pink)}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6259976488060504" crossorigin="anonymous"></script>
+<script src="../../assets/js/ads.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><span class="mark">ど</span><b>どんぐりラボ</b></a>
+  </header>
+
+  <div class="eyebrow">制作ノート</div>
+  <h1>「追いかけてくる敵」のAIを、NavMeshAgentだけで作る話</h1>
+  <p class="meta">2026年9月 / Unity・ゲームAI</p>
+
+  <svg class="hero" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg">
+    <rect width="700" height="300" fill="#10131f"/>
+    <g font-family="-apple-system,sans-serif" font-size="13" text-anchor="middle">
+      <rect x="40" y="40" width="150" height="60" rx="10" fill="none" stroke="#4dd0e1" stroke-width="2"/>
+      <text x="115" y="65" fill="#eceef6" font-weight="700">Patrol</text>
+      <text x="115" y="83" fill="#949cb4" font-size="11">巡回</text>
+
+      <rect x="275" y="40" width="150" height="60" rx="10" fill="none" stroke="#fbbf24" stroke-width="2"/>
+      <text x="350" y="65" fill="#eceef6" font-weight="700">Investigate</text>
+      <text x="350" y="83" fill="#949cb4" font-size="11">物音を確認</text>
+
+      <rect x="510" y="40" width="150" height="60" rx="10" fill="none" stroke="#f87171" stroke-width="2"/>
+      <text x="585" y="65" fill="#eceef6" font-weight="700">Chase</text>
+      <text x="585" y="83" fill="#949cb4" font-size="11">追跡</text>
+
+      <rect x="275" y="200" width="150" height="60" rx="10" fill="none" stroke="#7c6cff" stroke-width="2"/>
+      <text x="350" y="225" fill="#eceef6" font-weight="700">Search</text>
+      <text x="350" y="243" fill="#949cb4" font-size="11">見失って捜索</text>
+
+      <path d="M190,70 L275,70" stroke="#949cb4" stroke-width="1.5" marker-end="url(#a)"/>
+      <text x="232" y="60" fill="#949cb4" font-size="10">物音を聞いた</text>
+
+      <path d="M425,70 L510,70" stroke="#949cb4" stroke-width="1.5" marker-end="url(#a)"/>
+      <text x="467" y="60" fill="#949cb4" font-size="10">姿を見た</text>
+
+      <path d="M585,100 L410,200" stroke="#949cb4" stroke-width="1.5" marker-end="url(#a)"/>
+      <text x="530" y="150" fill="#949cb4" font-size="10">見失った</text>
+
+      <path d="M275,230 L60,100" stroke="#949cb4" stroke-width="1.5" marker-end="url(#a)"/>
+      <text x="140" y="170" fill="#949cb4" font-size="10">一定時間で諦める</text>
+    </g>
+    <defs>
+      <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#949cb4"/></marker>
+    </defs>
+  </svg>
+
+  <p>ホラーゲームの敵AIって、実は「プレイヤーを見たら追いかける」だけだと全然怖くないんです。見た瞬間に一直線で突っ込んでくる敵は、数回遭遇すればパターンが読めてしまう。本当に怖いのは「物音がしたから来てみたけど、姿が見えない」「追いかけてたのに急に見失った、まだそのへんにいるかもしれない」という、<strong>確信が持てない時間</strong>の方です。</p>
+  <p>これを、Unity標準の<code>NavMeshAgent</code>だけで作りました。追加のペイドアセットは一切使っていません。設計と、実装で踏んだ罠をまとめます。</p>
+
+  <h2>1. 状態は4つで足りる</h2>
+  <p>敵の内部状態を <strong>Patrol → Investigate → Chase → Search</strong> の4つのステートマシンにしました。それぞれの役割はシンプルです。</p>
+  <ul style="color:#dfe2ee;padding-left:20px;margin:0 0 16px">
+    <li><strong>Patrol（巡回）</strong>：決められたルートを歩く。ループ／往復／ランダムの3パターンに対応</li>
+    <li><strong>Investigate（調査）</strong>：物音がした地点まで歩いていって、その場を見回す。姿は見えていない</li>
+    <li><strong>Chase（追跡）</strong>：プレイヤーの姿を視認していて、直接追いかけている</li>
+    <li><strong>Search（捜索）</strong>：追跡中に見失った直後。最後に見た地点の周辺を一定時間うろつく</li>
+  </ul>
+  <p>大事なのは<strong>SearchがChaseと別状態であること</strong>です。見失った瞬間にPatrolへ戻すと、プレイヤーは「壁の陰に隠れた1秒後にはもう安全」と学習してしまい、緊張感が消えます。Searchを挟むことで「本当にもう大丈夫か分からない」時間が生まれます。</p>
+
+  <h2>2. 気配は「視界」と「聴覚」の2系統</h2>
+  <p>Chase/Investigateへの遷移は、2つの独立したセンサーから起こります。</p>
+  <ul style="color:#dfe2ee;padding-left:20px;margin:0 0 16px">
+    <li><strong>視界コーン</strong>：一定角度・距離の扇形の中にプレイヤーが入り、かつ障害物で遮られていなければ視認成立 → Chase</li>
+    <li><strong>聴覚（ノイズ）</strong>：足音などの「音イベント」が一定範囲内で発生したら、その座標を記憶してInvestigateへ</li>
+  </ul>
+  <p>聴覚のほうは、発音側（プレイヤーの足音など）と受信側（敵の耳）を疎結合にしたくて、静的なイベントバス（<code>NoiseEmitter</code>）を挟みました。発音側は「ここで音が鳴った」と投げるだけ、受信側は範囲内かどうかを自分で判定する。これで敵の数が増えても発音側のコードは変えなくて済みます。</p>
+  <pre><code>// 発音側：座標と強さを投げるだけ
+NoiseEmitter.Emit(transform.position, radius: 6f);
+
+// 受信側（各Enemy）：範囲内なら Investigate へ
+void OnNoise(Vector3 pos, float radius) {
+    if (Vector3.Distance(pos, transform.position) <= radius)
+        stateMachine.ChangeState(EnemyState.Investigate, pos);
+}</code></pre>
+
+  <div class="figgrid">
+    <div class="col">
+      <img src="img/patrol.jpg" alt="巡回中の敵AI（実機テストのスクリーンショット）">
+      <p class="cap">平常時のPatrol。左上のHUDで現在の状態をデバッグ表示している</p>
+    </div>
+    <div class="col">
+      <img src="img/caught.jpg" alt="プレイヤーが捕まった瞬間の画面">
+      <p class="cap">Chaseの先、捕獲された瞬間。ここまで自動テストで実際に再現して確認している</p>
+    </div>
+  </div>
+
+  <h2>3. NavMesh焼き込みでハマった罠</h2>
+  <p>デモシーンをエディタスクリプトで自動生成し、その場で<code>NavMeshBuilder.BuildNavMesh()</code>を呼んで検証しようとしたら、<strong>「No asset directory」という素っ気ないエラーで静かに失敗</strong>しました。原因は単純で、<strong>シーンが一度もファイルとして保存されておらずパスを持っていなかった</strong>ためです。NavMeshのベイクデータはシーンと同じ場所に保存されるので、保存先が決まっていないと焼き込みようがない、というだけの話でした。</p>
+  <div class="warn"><b>対策：</b> 生成したシーンは、NavMeshを焼く前に必ず一度 <code>EditorSceneManager.SaveScene()</code> で保存してパスを確定させる。エラーメッセージからは意図が読み取りにくいので、シーン生成→即ベイクという処理順を組むときは要注意です。</div>
+
+  <h2>4. 捕獲直後に一瞬Searchへ落ちる仕様上の癖</h2>
+  <p>Chase中にプレイヤーを捕獲した直後、ごく短い間だけSearch状態に落ちてから捕獲演出に入る、という癖があることも自動テストで見つかりました。これはバグというより、「捕獲判定」と「視認ロスト判定」がほぼ同じフレームで両方成立しうる設計上の副作用です。捕獲演出自体には影響しませんが、状態遷移をログで追っている人向けにREADMEに明記しています。<strong>見た目に影響しない挙動でも、隠さずドキュメントに書く</strong>のは、前作（Horror Interaction System）でも徹底したポリシーです。</p>
+
+  <h2>コード依存ゼロ、でも同じ客層向け</h2>
+  <p>このEnemy AI Systemは、ドア・引き出し・インタラクトを扱う<a href="https://ishiharaworks.itch.io/horror-interaction-system-for-unity" target="_blank" rel="noopener">Horror Interaction System</a>とはコード上の依存関係が一切ありません。どちらか片方だけでも使えます。ただ、「ホラーゲームを個人で作っている人」という客層は完全に同じなので、片方を持っていればもう片方も欲しくなるはずだと思って作りました。</p>
+
+  <div class="cta split">
+    <div class="item">
+      <h3>Horror Enemy AI System</h3>
+      <p>この記事のステートマシン一式。NavMeshAgentのみ、追加ペイドアセット不要。EditModeテスト20/20通過済み。</p>
+      <a class="btn primary" href="https://ishiharaworks.itch.io/horror-enemy-ai-system-for-unity" target="_blank" rel="noopener">itch.ioで見る →</a>
+    </div>
+    <div class="item">
+      <h3>Horror Interaction System</h3>
+      <p>ドア・引き出し・懐中電灯などのインタラクション一式。同じ客層向けの前作です。</p>
+      <a class="btn ghost" href="https://ishiharaworks.itch.io/horror-interaction-system-for-unity" target="_blank" rel="noopener">itch.ioで見る →</a>
+    </div>
+  </div>
+
+  <div data-ad="default" style="margin:34px 0"></div>
+
+  <footer>
+    <span>どんぐりラボの制作ノート</span>
+    <a href="/">トップへ戻る →</a>
+  </footer>
+</div>
+</body>
+</html>
