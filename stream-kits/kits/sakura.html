@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桜・春の配信画面 | Sakura Spring Stream Screens (OBS)</title>
+<style>
+  :root{
+    --pink:#ff8fab; --pink2:#ffb3c6; --soft:#ffe3ec; --ink:#1a1222;
+    --accent:#c86b9a; --panelline:rgba(255,180,205,.8);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif}
+  html,body{width:100%;height:100%;overflow:hidden;background:#140d1c}
+  #stage{position:fixed;inset:0;width:1920px;height:1080px;transform-origin:top left}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+  .ui{position:absolute;inset:0}
+  .band-top{position:absolute;top:0;left:0;right:0;height:92px;background:rgba(0,0,0,.42);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .band-top b{color:#fff;font-weight:900;font-size:28px;letter-spacing:.04em}
+  .band-top small{color:var(--pink2);font-size:19px;letter-spacing:.14em}
+  .band-bot{position:absolute;bottom:0;left:0;right:0;height:66px;background:linear-gradient(90deg,var(--accent),var(--pink));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:23px;letter-spacing:.02em}
+  .left{position:absolute;left:300px;top:230px;color:#fff}
+  .sub{color:var(--pink2);font-size:44px;font-weight:900;letter-spacing:.28em;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+  .main{font-size:104px;font-weight:900;line-height:1;margin-top:14px;text-shadow:0 4px 30px rgba(0,0,0,.45)}
+  .note{font-size:30px;color:#f3e4ea;margin-top:26px;font-weight:700}
+  .count{display:inline-block;margin-top:30px;background:var(--accent);color:#fff;font-weight:900;
+    font-size:50px;padding:14px 34px;border-radius:18px;letter-spacing:.08em}
+  .cam{position:absolute;right:150px;top:470px;width:470px;height:330px;border-radius:20px;
+    background:rgba(26,18,34,.66);border:3px solid var(--panelline);box-shadow:0 0 0 7px rgba(255,255,255,.08)}
+  .cam::before{content:"";position:absolute;left:14px;top:14px;width:58px;height:58px;
+    border:5px solid var(--pink);border-right:none;border-bottom:none;border-radius:16px 0 0 0;opacity:.95}
+  .cam span{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:var(--pink2);font-weight:800;font-size:23px;letter-spacing:.06em}
+  .chat{position:absolute;right:150px;top:830px;width:470px;height:150px;border-radius:18px;
+    background:rgba(26,18,34,.64);border:2px solid rgba(255,180,205,.5);padding:16px 20px;color:#fff}
+  .chat h4{color:#ffb3c6;font-size:20px;margin-bottom:8px}
+  .chat .row{font-size:19px;margin:3px 0}.chat .u{color:var(--pink2);font-weight:800;margin-right:8px}
+  .goal{position:absolute;left:300px;bottom:150px;width:760px;color:#fff}
+  .goal b{font-size:23px;color:var(--pink2);font-weight:800}
+  .bar{margin-top:8px;height:34px;border-radius:17px;background:rgba(0,0,0,.5);
+    border:2px solid rgba(255,180,205,.6);overflow:hidden}
+  .bar>i{display:block;height:100%;width:85%;background:linear-gradient(90deg,var(--accent),var(--pink2));border-radius:17px}
+  .game{position:absolute;left:150px;top:150px;width:1080px;height:750px;border-radius:18px;
+    background:rgba(20,13,28,.5);border:3px solid rgba(255,180,205,.6);
+    display:flex;align-items:center;justify-content:center;color:rgba(255,205,220,.45);font-size:60px;font-weight:900;letter-spacing:.06em}
+  .hide{display:none!important}
+  #panel{position:fixed;top:12px;left:12px;z-index:9;background:#1b1322;color:#eee;
+    padding:14px 16px;border-radius:12px;font-size:14px;width:290px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  #panel h3{font-size:15px;margin-bottom:10px;color:var(--pink2)}
+  #panel label{display:block;margin:8px 0 3px;font-size:12px;color:#b6a3ad}
+  #panel input,#panel select{width:100%;padding:7px 9px;border-radius:7px;border:1px solid #3a2a34;background:#261a2e;color:#fff}
+  #panel .row2{display:flex;gap:8px}#panel .row2>*{flex:1}
+  #panel button{width:100%;margin-top:12px;padding:10px;border:none;border-radius:8px;background:var(--pink);color:#3a0f22;font-weight:800;cursor:pointer}
+  #panel .hint{font-size:11px;color:#9a8792;margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="fx"></canvas>
+  <div class="ui">
+    <div class="band-top"><small id="bsub">ANIMATED · OBS · VTUBER · ココフォリア</small><b>桜・春の配信キット — SAKURA SPRING STREAM KIT</b></div>
+    <div class="left">
+      <div class="sub" id="sub">春 爛 漫</div>
+      <div class="main" id="main">STARTING SOON</div>
+      <div class="note" id="note">まもなく配信をはじめます</div>
+      <div class="count" id="count">05 : 00</div>
+    </div>
+    <div class="game hide" id="game">YOUR GAME</div>
+    <div class="cam"><span id="camlabel">YOUR CAMERA</span></div>
+    <div class="chat">
+      <h4>● LIVE CHAT</h4>
+      <div class="row"><span class="u">sakura_haru</span>桜きれい〜！</div>
+      <div class="row"><span class="u">mochi_333</span>春の配信いいね</div>
+      <div class="row"><span class="u">yuki_vt</span>この演出好き</div>
+    </div>
+    <div class="goal" id="goalwrap"><b id="goal">FOLLOWER GOAL&nbsp;&nbsp;128 / 150</b><div class="bar"><i id="goalfill"></i></div></div>
+    <div class="band-bot">Starting Soon · BRB · Ending · Overlay · Webcam · Alerts · Chat · Goal Bar — 全部"桜"で統一</div>
+  </div>
+</div>
+
+<div id="panel">
+  <h3>桜・春の配信画面メーカー</h3>
+  <label>画面 Screen</label>
+  <select id="pScreen">
+    <option value="starting">Starting Soon（開始待ち）</option>
+    <option value="brb">Be Right Back（離席）</option>
+    <option value="ending">Ending（終了）</option>
+    <option value="game">Gaming Overlay</option>
+  </select>
+  <label>メイン文字 Main</label><input id="pMain" value="STARTING SOON">
+  <label>サブ文字 Sub</label><input id="pSub" value="春 爛 漫">
+  <label>補足 Note</label><input id="pNote" value="まもなく配信をはじめます">
+  <div class="row2"><div><label>カウント(分)</label><input id="pMin" value="5"></div><div><label>テーマ</label>
+    <select id="pTheme"><option value="day">昼桜(空)</option><option value="night">夜桜(藍)</option><option value="dawn">春暁(桃)</option></select></div></div>
+  <button id="pCopy">OBS用URLをコピー</button>
+  <div class="hint">OBS → ソース → ブラウザ → このURLを貼り、幅1920×高1080に。<br>※本番は末尾に &obs=1 を付けると編集UIが消えます。</div>
+</div>
+
+<script>
+const q=new URLSearchParams(location.search);
+const $=id=>document.getElementById(id);
+const THEMES={
+  day:{bg0:[120,150,200],bg1:[230,200,215],glow:'rgba(255,200,220,.5)',moon:false},
+  night:{bg0:[18,20,46],bg1:[40,22,44],glow:'rgba(255,150,195,.4)',moon:true},
+  dawn:{bg0:[60,40,70],bg1:[255,190,180],glow:'rgba(255,170,160,.5)',moon:false}};
+let state={screen:'starting',main:'STARTING SOON',sub:'春 爛 漫',note:'まもなく配信をはじめます',min:5,theme:'day'};
+for(const k of ['screen','main','sub','note','theme']) if(q.get(k)!=null) state[k]=q.get(k);
+if(q.get('min')!=null) state.min=+q.get('min');
+const OBS=q.get('obs')==='1';
+
+function applyScreen(){
+  const s=state.screen;
+  $('main').textContent=state.main; $('sub').textContent=state.sub; $('note').textContent=state.note;
+  $('sub').style.display=state.sub?'block':'none';
+  $('count').classList.toggle('hide', s!=='starting');
+  $('game').classList.toggle('hide', s!=='game');
+  $('goalwrap').classList.toggle('hide', s==='ending');
+}
+function fmt(t){const m=Math.floor(t/60),ss=Math.floor(t%60);return String(m).padStart(2,'0')+' : '+String(ss).padStart(2,'0');}
+let remain=state.min*60;
+setInterval(()=>{ if(state.screen==='starting'){ remain=Math.max(0,remain-1); $('count').textContent=fmt(remain);} },1000);
+$('count').textContent=fmt(remain);
+
+const cv=$('fx'),cx=cv.getContext('2d'); let W=1920,H=1080;
+function resize(){cv.width=W;cv.height=H;} resize();
+function fitStage(){const sx=innerWidth/1920,sy=innerHeight/1080,s=Math.min(sx,sy);
+  $('stage').style.transform='scale('+s+')';}
+addEventListener('resize',fitStage); fitStage();
+let petals=[],sparks=[],bokeh=[];
+for(let i=0;i<46;i++)petals.push({x:Math.random()*W,y:Math.random()*H,s:9+Math.random()*18,
+  vx:-.4-Math.random()*.7,vy:.6+Math.random()*1.1,rot:Math.random()*6.28,vr:(Math.random()-.5)*.05,
+  c:Math.random()<.35?'#ffffff':(Math.random()<.5?'#ffc2d4':'#ff9fbb'),sw:Math.random()*6.28});
+for(let i=0;i<60;i++)sparks.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+1,a:Math.random(),va:(Math.random()*.02+.005)});
+for(let i=0;i<40;i++)bokeh.push({x:Math.random()*W,y:Math.random()*H,r:14+Math.random()*40,vy:-.1-Math.random()*.35,vx:(Math.random()-.5)*.25,a:Math.random()*.1+.04});
+function petal(p){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.globalAlpha=.94;
+  cx.fillStyle=p.c;for(let k=0;k<5;k++){cx.rotate(1.2566);cx.beginPath();
+    cx.ellipse(0,-p.s*.6,p.s*.32,p.s*.6,0,0,6.28);cx.fill();
+    cx.save();cx.fillStyle='rgba(200,90,140,.25)';cx.beginPath();cx.ellipse(0,-p.s*1.05,p.s*.07,p.s*.16,0,0,6.28);cx.fill();cx.restore();}
+  cx.fillStyle='#ffe3ec';cx.beginPath();cx.arc(0,0,p.s*.2,0,6.28);cx.fill();cx.restore();}
+function draw(){
+  const T=THEMES[state.theme];
+  const g=cx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,`rgb(${T.bg0.join(',')})`);g.addColorStop(1,`rgb(${T.bg1.join(',')})`);
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  const rg=cx.createRadialGradient(W/2,H+80,80,W/2,H+80,900);
+  rg.addColorStop(0,T.glow);rg.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=rg;cx.fillRect(0,0,W,H);
+  // moon (night)
+  if(T.moon){cx.save();const mg=cx.createRadialGradient(1560,210,10,1560,210,150);
+    mg.addColorStop(0,'rgba(255,245,250,.95)');mg.addColorStop(.5,'rgba(255,220,235,.35)');mg.addColorStop(1,'rgba(255,220,235,0)');
+    cx.fillStyle=mg;cx.beginPath();cx.arc(1560,210,150,0,6.28);cx.fill();
+    cx.fillStyle='rgba(255,248,252,.98)';cx.beginPath();cx.arc(1560,210,66,0,6.28);cx.fill();cx.restore();}
+  // soft bokeh
+  for(const b of bokeh){b.y+=b.vy;b.x+=b.vx;if(b.y<-50){b.y=H+50;b.x=Math.random()*W;}
+    cx.globalAlpha=b.a;cx.fillStyle='#ffd7e4';cx.beginPath();cx.arc(b.x,b.y,b.r,0,6.28);cx.fill();}
+  cx.globalAlpha=1;
+  for(const s of sparks){s.a+=s.va;const al=(Math.sin(s.a)*.5+.5);cx.globalAlpha=al*.85;
+    cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.28);cx.fill();
+    cx.globalAlpha=al*.45;cx.fillRect(s.x-s.r*3,s.y-.5,s.r*6,1);cx.fillRect(s.x-.5,s.y-s.r*3,1,s.r*6);}
+  cx.globalAlpha=1;
+  for(const p of petals){p.x+=p.vx+Math.sin(p.sw)*.5;p.y+=p.vy;p.sw+=.035;p.rot+=p.vr;
+    if(p.y>H+20){p.y=-20;p.x=Math.random()*W;}if(p.x<-20)p.x=W+20;petal(p);}
+  requestAnimationFrame(draw);
+}
+draw();
+
+function syncPanel(){ $('pScreen').value=state.screen;$('pMain').value=state.main;$('pSub').value=state.sub;
+  $('pNote').value=state.note;$('pMin').value=state.min;$('pTheme').value=state.theme; applyScreen(); }
+function presetFor(s){
+  if(s==='starting')return{main:'STARTING SOON',sub:'春 爛 漫',note:'まもなく配信をはじめます'};
+  if(s==='brb')return{main:'BE RIGHT BACK',sub:'ちょっと一息',note:'少々お待ちください'};
+  if(s==='ending')return{main:'THANK YOU!',sub:'ご視聴ありがとうございました',note:'またね ・ Follow → @your_name'};
+  return{main:'YOUR GAME',sub:'',note:''};
+}
+['pMain','pSub','pNote','pMin'].forEach(id=>$(id).addEventListener('input',()=>{
+  state.main=$('pMain').value;state.sub=$('pSub').value;state.note=$('pNote').value;state.min=+$('pMin').value||0;
+  remain=state.min*60;applyScreen();}));
+$('pScreen').addEventListener('change',()=>{state.screen=$('pScreen').value;const p=presetFor(state.screen);
+  Object.assign(state,p);remain=state.min*60;syncPanel();});
+$('pTheme').addEventListener('change',()=>{state.theme=$('pTheme').value;});
+$('pCopy').addEventListener('click',()=>{const u=new URL(location.href.split('?')[0]);
+  u.searchParams.set('screen',state.screen);u.searchParams.set('main',state.main);u.searchParams.set('sub',state.sub);
+  u.searchParams.set('note',state.note);u.searchParams.set('min',state.min);u.searchParams.set('theme',state.theme);u.searchParams.set('obs','1');
+  navigator.clipboard.writeText(u.toString()).then(()=>{$('pCopy').textContent='コピーしました！';setTimeout(()=>$('pCopy').textContent='OBS用URLをコピー',1500);});});
+
+if(OBS){ $('panel').classList.add('hide'); }
+syncPanel();
+</script>
+</body>
+</html>

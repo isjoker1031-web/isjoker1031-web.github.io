@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クリスマス 配信画面 | Christmas Stream Screens (OBS)</title>
+<style>
+  :root{
+    --gold:#ffdf9e; --gold2:#f4b84a; --red:#e0404a; --green:#3fae74;
+    --cream:#fff2dc; --panelline:rgba(255,220,150,.82);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0a140e}
+  #stage{position:fixed;inset:0;width:1920px;height:1080px;transform-origin:top left}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+  .ui{position:absolute;inset:0}
+  .band-top{position:absolute;top:0;left:0;right:0;height:92px;background:rgba(0,0,0,.44);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .band-top b{color:#fff;font-weight:900;font-size:28px;letter-spacing:.04em}
+  .band-top small{color:var(--gold);font-size:19px;letter-spacing:.14em}
+  .band-bot{position:absolute;bottom:0;left:0;right:0;height:66px;background:linear-gradient(90deg,var(--red),var(--green));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:23px;letter-spacing:.02em}
+  .left{position:absolute;left:300px;top:230px;color:#fff}
+  .sub{color:var(--gold);font-size:44px;font-weight:900;letter-spacing:.24em;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+  .main{font-size:104px;font-weight:900;line-height:1;margin-top:14px;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+  .note{font-size:30px;color:#f3e9d7;margin-top:26px;font-weight:700}
+  .count{display:inline-block;margin-top:30px;background:var(--red);color:#fff;font-weight:900;
+    font-size:50px;padding:14px 34px;border-radius:18px;letter-spacing:.08em}
+  .cam{position:absolute;right:150px;top:470px;width:470px;height:330px;border-radius:20px;
+    background:rgba(10,20,14,.68);border:3px solid var(--panelline);box-shadow:0 0 0 7px rgba(255,255,255,.08)}
+  .cam::before{content:"";position:absolute;left:14px;top:14px;width:58px;height:58px;
+    border:5px solid var(--red);border-right:none;border-bottom:none;border-radius:16px 0 0 0;opacity:.95}
+  .cam span{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:var(--gold);font-weight:800;font-size:23px;letter-spacing:.06em}
+  .chat{position:absolute;right:150px;top:830px;width:470px;height:150px;border-radius:18px;
+    background:rgba(10,20,14,.66);border:2px solid rgba(255,220,150,.5);padding:16px 20px;color:#fff}
+  .chat h4{color:#ff9aa0;font-size:20px;margin-bottom:8px}
+  .chat .row{font-size:19px;margin:3px 0}.chat .u{color:var(--gold);font-weight:800;margin-right:8px}
+  .goal{position:absolute;left:300px;bottom:150px;width:760px;color:#fff}
+  .goal b{font-size:23px;color:var(--gold);font-weight:800}
+  .bar{margin-top:8px;height:34px;border-radius:17px;background:rgba(0,0,0,.52);
+    border:2px solid rgba(255,220,150,.6);overflow:hidden}
+  .bar>i{display:block;height:100%;width:85%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:17px}
+  .game{position:absolute;left:150px;top:150px;width:1080px;height:750px;border-radius:18px;
+    background:rgba(8,16,10,.52);border:3px solid rgba(255,220,150,.6);
+    display:flex;align-items:center;justify-content:center;color:rgba(255,230,190,.45);font-size:60px;font-weight:900;letter-spacing:.06em}
+  .hide{display:none!important}
+  #panel{position:fixed;top:12px;left:12px;z-index:9;background:#111a13;color:#eee;
+    padding:14px 16px;border-radius:12px;font-size:14px;width:290px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  #panel h3{font-size:15px;margin-bottom:10px;color:var(--gold)}
+  #panel label{display:block;margin:8px 0 3px;font-size:12px;color:#a9b8ac}
+  #panel input,#panel select{width:100%;padding:7px 9px;border-radius:7px;border:1px solid #2a3a2e;background:#18241b;color:#fff}
+  #panel .row2{display:flex;gap:8px}#panel .row2>*{flex:1}
+  #panel button{width:100%;margin-top:12px;padding:10px;border:none;border-radius:8px;background:var(--gold2);color:#2a1a00;font-weight:800;cursor:pointer}
+  #panel .hint{font-size:11px;color:#8a998d;margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="fx"></canvas>
+  <div class="ui">
+    <div class="band-top"><small id="bsub">ANIMATED · OBS · VTUBER · ココフォリア</small><b>クリスマス 配信キット — CHRISTMAS STREAM KIT</b></div>
+    <div class="left">
+      <div class="sub" id="sub">Merry Christmas</div>
+      <div class="main" id="main">STARTING SOON</div>
+      <div class="note" id="note">まもなく配信をはじめます</div>
+      <div class="count" id="count">05 : 00</div>
+    </div>
+    <div class="game hide" id="game">YOUR GAME</div>
+    <div class="cam"><span id="camlabel">YOUR CAMERA</span></div>
+    <div class="chat">
+      <h4>● LIVE CHAT</h4>
+      <div class="row"><span class="u">yuki_haru</span>メリクリ〜！🎄</div>
+      <div class="row"><span class="u">mochi_333</span>この雰囲気あったかい</div>
+      <div class="row"><span class="u">santa_vt</span>電飾かわいい</div>
+    </div>
+    <div class="goal" id="goalwrap"><b id="goal">FOLLOWER GOAL&nbsp;&nbsp;128 / 150</b><div class="bar"><i id="goalfill"></i></div></div>
+    <div class="band-bot">Starting Soon · BRB · Ending · Overlay · Webcam · Alerts · Chat · Goal Bar — 全部"クリスマス"で統一</div>
+  </div>
+</div>
+
+<div id="panel">
+  <h3>クリスマス 配信画面メーカー</h3>
+  <label>画面 Screen</label>
+  <select id="pScreen">
+    <option value="starting">Starting Soon（開始待ち）</option>
+    <option value="brb">Be Right Back（離席）</option>
+    <option value="ending">Ending（終了）</option>
+    <option value="game">Gaming Overlay</option>
+  </select>
+  <label>メイン文字 Main</label><input id="pMain" value="STARTING SOON">
+  <label>サブ文字 Sub</label><input id="pSub" value="Merry Christmas">
+  <label>補足 Note</label><input id="pNote" value="まもなく配信をはじめます">
+  <div class="row2"><div><label>カウント(分)</label><input id="pMin" value="5"></div><div><label>テーマ</label>
+    <select id="pTheme"><option value="classic">クラシック(赤緑)</option><option value="gold">ゴールド(金)</option><option value="white">ホワイト(銀)</option></select></div></div>
+  <button id="pCopy">OBS用URLをコピー</button>
+  <div class="hint">OBS → ソース → ブラウザ → このURLを貼り、幅1920×高1080に。<br>※本番は末尾に &obs=1 を付けると編集UIが消えます。</div>
+</div>
+
+<script>
+const q=new URLSearchParams(location.search);
+const $=id=>document.getElementById(id);
+const THEMES={
+  classic:{bg0:[14,30,20],bg1:[40,18,20],glow:'rgba(255,170,90,.45)',lights:[[224,64,74],[63,174,116],[244,184,74],[240,240,255]]},
+  gold:{bg0:[26,20,10],bg1:[40,28,12],glow:'rgba(255,200,110,.5)',lights:[[244,184,74],[255,224,150],[255,245,210],[230,160,60]]},
+  white:{bg0:[24,28,36],bg1:[40,44,56],glow:'rgba(200,220,255,.4)',lights:[[255,255,255],[200,220,255],[244,184,74],[180,200,230]]}};
+let state={screen:'starting',main:'STARTING SOON',sub:'Merry Christmas',note:'まもなく配信をはじめます',min:5,theme:'classic'};
+for(const k of ['screen','main','sub','note','theme']) if(q.get(k)!=null) state[k]=q.get(k);
+if(q.get('min')!=null) state.min=+q.get('min');
+const OBS=q.get('obs')==='1';
+
+function applyScreen(){
+  const s=state.screen;
+  $('main').textContent=state.main; $('sub').textContent=state.sub; $('note').textContent=state.note;
+  $('sub').style.display=state.sub?'block':'none';
+  $('count').classList.toggle('hide', s!=='starting');
+  $('game').classList.toggle('hide', s!=='game');
+  $('goalwrap').classList.toggle('hide', s==='ending');
+}
+function fmt(t){const m=Math.floor(t/60),ss=Math.floor(t%60);return String(m).padStart(2,'0')+' : '+String(ss).padStart(2,'0');}
+let remain=state.min*60;
+setInterval(()=>{ if(state.screen==='starting'){ remain=Math.max(0,remain-1); $('count').textContent=fmt(remain);} },1000);
+$('count').textContent=fmt(remain);
+
+const cv=$('fx'),cx=cv.getContext('2d'); let W=1920,H=1080;
+function resize(){cv.width=W;cv.height=H;} resize();
+function fitStage(){const sx=innerWidth/1920,sy=innerHeight/1080,s=Math.min(sx,sy);
+  $('stage').style.transform='scale('+s+')';}
+addEventListener('resize',fitStage); fitStage();
+let snow=[],lights=[],sparks=[];
+function initLights(){ lights=[]; const T=THEMES[state.theme];
+  for(let i=0;i<60;i++){const c=T.lights[i%T.lights.length];
+    lights.push({x:Math.random()*W,y:Math.random()*H*.92,r:10+Math.random()*34,c,ph:Math.random()*6.28,sp:.012+Math.random()*.03});}}
+initLights();
+for(let i=0;i<90;i++)snow.push({x:Math.random()*W,y:Math.random()*H,r:1.3+Math.random()*3.6,vx:-.2-Math.random()*.5,vy:.5+Math.random()*1.1,sw:Math.random()*6.28,a:.4+Math.random()*.5});
+for(let i=0;i<40;i++)sparks.push({x:Math.random()*W,y:Math.random()*H*.6,r:Math.random()*1.6+.6,a:Math.random(),va:(Math.random()*.02+.004)});
+let lastTheme=state.theme;
+function draw(){
+  if(state.theme!==lastTheme){initLights();lastTheme=state.theme;}
+  const T=THEMES[state.theme];
+  const g=cx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,`rgb(${T.bg0.join(',')})`);g.addColorStop(1,`rgb(${T.bg1.join(',')})`);
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  // bottom warm glow
+  const rg=cx.createRadialGradient(W/2,H+80,80,W/2,H+80,900);
+  rg.addColorStop(0,T.glow);rg.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=rg;cx.fillRect(0,0,W,H);
+  // colored bokeh string-lights
+  cx.save();cx.globalCompositeOperation='lighter';
+  for(const L of lights){L.ph+=L.sp;const al=(Math.sin(L.ph)*.5+.5)*.5+.12;
+    const lg=cx.createRadialGradient(L.x,L.y,0,L.x,L.y,L.r);
+    lg.addColorStop(0,`rgba(${L.c.join(',')},${al})`);lg.addColorStop(1,`rgba(${L.c.join(',')},0)`);
+    cx.fillStyle=lg;cx.beginPath();cx.arc(L.x,L.y,L.r,0,6.28);cx.fill();
+    cx.fillStyle=`rgba(${L.c.map(v=>Math.min(255,v+60)).join(',')},${al*1.4})`;cx.beginPath();cx.arc(L.x,L.y,2.2,0,6.28);cx.fill();}
+  cx.restore();
+  // twinkle
+  for(const s of sparks){s.a+=s.va;const al=(Math.sin(s.a)*.5+.5);cx.globalAlpha=al*.7;
+    cx.fillStyle='#fff6e0';cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.28);cx.fill();}
+  cx.globalAlpha=1;
+  // snow
+  for(const p of snow){p.sw+=.03;p.x+=p.vx+Math.sin(p.sw)*.5;p.y+=p.vy;
+    if(p.y>H+6){p.y=-6;p.x=Math.random()*W;}if(p.x<-6)p.x=W+6;
+    cx.globalAlpha=p.a;cx.fillStyle='#ffffff';cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.fill();}
+  cx.globalAlpha=1;
+  requestAnimationFrame(draw);
+}
+draw();
+
+function syncPanel(){ $('pScreen').value=state.screen;$('pMain').value=state.main;$('pSub').value=state.sub;
+  $('pNote').value=state.note;$('pMin').value=state.min;$('pTheme').value=state.theme; applyScreen(); }
+function presetFor(s){
+  if(s==='starting')return{main:'STARTING SOON',sub:'Merry Christmas',note:'まもなく配信をはじめます'};
+  if(s==='brb')return{main:'BE RIGHT BACK',sub:'ちょっと一息',note:'少々お待ちください'};
+  if(s==='ending')return{main:'THANK YOU!',sub:'ご視聴ありがとうございました',note:'またね ・ Follow → @your_name'};
+  return{main:'YOUR GAME',sub:'',note:''};
+}
+['pMain','pSub','pNote','pMin'].forEach(id=>$(id).addEventListener('input',()=>{
+  state.main=$('pMain').value;state.sub=$('pSub').value;state.note=$('pNote').value;state.min=+$('pMin').value||0;
+  remain=state.min*60;applyScreen();}));
+$('pScreen').addEventListener('change',()=>{state.screen=$('pScreen').value;const p=presetFor(state.screen);
+  Object.assign(state,p);remain=state.min*60;syncPanel();});
+$('pTheme').addEventListener('change',()=>{state.theme=$('pTheme').value;});
+$('pCopy').addEventListener('click',()=>{const u=new URL(location.href.split('?')[0]);
+  u.searchParams.set('screen',state.screen);u.searchParams.set('main',state.main);u.searchParams.set('sub',state.sub);
+  u.searchParams.set('note',state.note);u.searchParams.set('min',state.min);u.searchParams.set('theme',state.theme);u.searchParams.set('obs','1');
+  navigator.clipboard.writeText(u.toString()).then(()=>{$('pCopy').textContent='コピーしました！';setTimeout(()=>$('pCopy').textContent='OBS用URLをコピー',1500);});});
+
+if(OBS){ $('panel').classList.add('hide'); }
+syncPanel();
+</script>
+</body>
+</html>

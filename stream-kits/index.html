@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VTuber配信素材 アニメ配信画面キット｜どんぐりラボ（OBS/Twitch対応・無料お試しあり）</title>
+<meta name="description" content="配信画面をまるごと統一できるアニメ配信キット。Starting Soon・BRB・Ending・オーバーレイ・Webカメラ枠・チャット・ゴールバーを1テーマで。OBSにURLを貼るだけ、日本語/英語対応。お正月・桜・冬・クリスマスの4テーマ、無料お試し版あり。VTuber/Twitch/YouTube配信者向け。">
+<meta name="keywords" content="配信素材,VTuber,OBS,配信オーバーレイ,配信背景,Starting Soon,Twitch,配信画面,無料,お正月,クリスマス,桜,冬">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VTuber配信素材 アニメ配信画面キット｜どんぐりラボ">
+<meta property="og:description" content="配信画面をまるごと統一できるアニメ配信キット。OBSにURLを貼るだけ、日英対応・無料お試しあり。お正月/桜/冬/クリスマスの4テーマ。">
+<meta property="og:image" content="img/winter.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@pgpg399">
+<style>
+  :root{--bg:#0b0e16;--bg2:#121725;--card:#161c2b;--line:#273149;--ink:#eef2fb;--mut:#9fb0cc;--gold:#ffcf7a;--pink:#ff93b0;--blue:#79b6ff;--green:#5fd3a0;--red:#ff6a74}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  /* header */
+  header{position:sticky;top:0;z-index:20;background:rgba(11,14,22,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-weight:900;font-size:19px;letter-spacing:.02em}
+  .brand span{color:var(--gold)}
+  .nav a.cta{background:var(--gold);color:#241700;font-weight:800;padding:8px 16px;border-radius:999px;font-size:14px}
+  /* hero */
+  .hero{padding:56px 0 30px;text-align:center}
+  .hero h1{font-size:40px;font-weight:900;line-height:1.25;letter-spacing:.01em}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.sub{color:var(--mut);font-size:18px;margin-top:16px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+  .badge{background:var(--bg2);border:1px solid var(--line);color:var(--mut);font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px}
+  .heroBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;gap:7px;font-weight:800;padding:13px 24px;border-radius:12px;font-size:15px;border:1px solid transparent;transition:.15s}
+  .btn.primary{background:var(--gold);color:#241700}
+  .btn.primary:hover{filter:brightness(1.07)}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--gold)}
+  /* live demo frame */
+  .demoHero{margin:34px auto 0;max-width:980px;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5);background:#000;aspect-ratio:16/9;position:relative}
+  .demoHero iframe{width:177.78vh;max-width:100%;height:56.25vw;max-height:100%;border:0;display:block;position:absolute;inset:0;margin:auto}
+  .demoCap{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--mut);font-size:13px;margin-top:12px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  /* sections */
+  section{padding:54px 0}
+  h2{font-size:28px;font-weight:900;text-align:center}
+  h2 small{display:block;color:var(--mut);font-size:15px;font-weight:700;margin-top:8px}
+  /* kit grid */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:34px}
+  .kit{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .kit .thumb{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+  .kit .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .kit .thumb .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28);opacity:0;transition:.15s;font-weight:800;color:#fff;gap:8px}
+  .kit .thumb:hover .play{opacity:1}
+  .kit .thumb .tag{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);border:1px solid var(--line);font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+  .kit .body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .kit h3{font-size:19px;font-weight:900}
+  .kit .desc{color:var(--mut);font-size:14px;flex:1}
+  .kit .btns{display:flex;flex-wrap:wrap;gap:8px}
+  .kit .btns a{font-size:13px;font-weight:800;padding:9px 14px;border-radius:10px;border:1px solid var(--line)}
+  .kit .btns a.free{background:var(--green);color:#042a1c;border-color:transparent}
+  .kit .btns a.booth{background:var(--bg2)}
+  .kit .btns a.itch{background:var(--bg2)}
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .step .n{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#241700;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .step h4{font-size:16px;font-weight:900;margin-bottom:6px}
+  .step p{color:var(--mut);font-size:14px}
+  /* feature row */
+  .feats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px}
+  .feat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;color:var(--mut)}
+  .feat b{color:var(--ink)}
+  /* cta band */
+  .ctaband{background:linear-gradient(120deg,#1a2236,#241a2e);border:1px solid var(--line);border-radius:20px;padding:40px 28px;text-align:center;margin-top:10px}
+  .ctaband h2{text-align:center}
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--mut);font-size:14px}
+  .fcols{display:flex;flex-wrap:wrap;gap:30px;justify-content:space-between}
+  .flinks{display:flex;gap:18px;flex-wrap:wrap}
+  .flinks a{color:var(--mut);font-weight:700}
+  .flinks a:hover{color:var(--gold)}
+  .note{color:#6f7f9a;font-size:12px;margin-top:18px;line-height:1.6}
+  @media(max-width:720px){
+    .hero h1{font-size:30px}.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}
+    .demoHero iframe{width:100%;height:100%}
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="https://isjoker1031-web.github.io/" style="text-decoration:none">← どんぐり<span>ラボ</span> TOP</a>
+  <a class="cta" href="#kits">キット一覧 ↓</a>
+</div></header>
+
+<div class="wrap">
+  <section class="hero">
+    <h1>配信画面を、<em>まるごと</em>統一。<br>動くアニメ配信キット。</h1>
+    <p class="sub">Starting Soon・休憩・Ending・ゲームオーバーレイ＋Webカメラ枠・チャット・ゴールバー。<br>OBSにURLを貼るだけ。日本語／英語対応・テーマ別・<b style="color:var(--green)">無料お試し版あり</b>。</p>
+    <div class="badges">
+      <span class="badge">OBS / Streamlabs</span><span class="badge">VTuber / Twitch / YouTube</span>
+      <span class="badge">画像生成AI不使用</span><span class="badge">商用配信OK</span>
+    </div>
+    <div class="heroBtns">
+      <a class="btn primary" href="#kits">🎁 無料で試す</a>
+      <a class="btn ghost" href="https://isjoker1031.booth.pm/" target="_blank" rel="noopener">BOOTHで見る</a>
+    </div>
+    <div class="demoHero"><iframe src="kits/winter.html?screen=starting&theme=aurora&obs=1" title="冬・雪の夜 配信キット ライブデモ" loading="lazy"></iframe></div>
+    <div class="demoCap"><span class="dot"></span> 上はAIではなく実物のキットがそのまま動いています（冬・雪の夜テーマ）</div>
+  </section>
+
+  <section id="kits">
+    <h2>4つのテーマ<small>すべて無料お試し版つき。気に入ったらフル版へ。</small></h2>
+    <div class="grid">
+
+      <!-- Christmas -->
+      <div class="kit">
+        <a class="thumb" href="kits/christmas.html?obs=1" target="_blank" rel="noopener">
+          <span class="tag">🎄 クリスマス</span>
+          <img src="img/christmas.png" alt="クリスマス配信キットのプレビュー" loading="lazy">
+          <span class="play">▶ 動くデモを開く</span>
+        </a>
+        <div class="body">
+          <h3>クリスマス 配信キット</h3>
+          <p class="desc">またたく電飾・舞う雪・あたたかな光。クリスマス〜年末配信にまるごと使える完成キット。3テーマ入り。</p>
+          <div class="btns">
+            <a class="free" href="https://isjoker1031.booth.pm/items/9315919" target="_blank" rel="noopener">🎁 無料DL</a>
+            <a class="booth" href="https://isjoker1031.booth.pm/items/9301027" target="_blank" rel="noopener">BOOTH ¥1,500</a>
+            <a class="itch" href="https://ishiharaworks.itch.io/christmas-stream-kit-obs" target="_blank" rel="noopener">itch $12</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Winter -->
+      <div class="kit">
+        <a class="thumb" href="kits/winter.html?obs=1" target="_blank" rel="noopener">
+          <span class="tag">❄️ 冬・雪の夜</span>
+          <img src="img/winter.png" alt="冬・雪の夜 配信キットのプレビュー" loading="lazy">
+          <span class="play">▶ 動くデモを開く</span>
+        </a>
+        <div class="body">
+          <h3>冬・雪の夜 配信キット</h3>
+          <p class="desc">舞い散る雪・オーロラ・月。寒色×琥珀のあたたかい夜。冬配信を1テーマで統一。雪夜/オーロラ/窓明かりの3テーマ。</p>
+          <div class="btns">
+            <a class="free" href="https://isjoker1031.booth.pm/items/9316052" target="_blank" rel="noopener">🎁 無料DL</a>
+            <a class="booth" href="https://isjoker1031.booth.pm/items/9300888" target="_blank" rel="noopener">BOOTH ¥1,500</a>
+            <a class="itch" href="https://ishiharaworks.itch.io/cozy-winter-night-stream-kit-obs" target="_blank" rel="noopener">itch $12</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- New Year -->
+      <div class="kit">
+        <a class="thumb" href="kits/newyear.html?obs=1" target="_blank" rel="noopener">
+          <span class="tag">🎍 和風お正月</span>
+          <img src="img/newyear.png" alt="和風お正月 配信キットのプレビュー" loading="lazy">
+          <span class="play">▶ 動くデモを開く</span>
+        </a>
+        <div class="body">
+          <h3>和風お正月 配信キット</h3>
+          <p class="desc">初日の出・梅の花びら・金粉。年越し〜お正月配信を“まるごと和風”に。初日の出/夜/夕の3テーマ。</p>
+          <div class="btns">
+            <a class="free" href="https://isjoker1031.booth.pm/items/9316018" target="_blank" rel="noopener">🎁 無料DL</a>
+            <a class="booth" href="https://isjoker1031.booth.pm/items/9290519" target="_blank" rel="noopener">BOOTH ¥1,500</a>
+            <a class="itch" href="https://ishiharaworks.itch.io/japanese-new-year-stream-kit-obs" target="_blank" rel="noopener">itch $12</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sakura -->
+      <div class="kit">
+        <a class="thumb" href="kits/sakura.html?obs=1" target="_blank" rel="noopener">
+          <span class="tag">🌸 桜・春</span>
+          <img src="img/sakura.png" alt="桜・春の配信キットのプレビュー" loading="lazy">
+          <span class="play">▶ 動くデモを開く</span>
+        </a>
+        <div class="body">
+          <h3>桜・春の配信キット</h3>
+          <p class="desc">舞い散る桜・やわらかなボケ。卒業・入学・新生活シーズンの配信に。昼桜/夜桜/春暁の3テーマ。</p>
+          <div class="btns">
+            <a class="free" href="https://isjoker1031.booth.pm/items/9316037" target="_blank" rel="noopener">🎁 無料DL</a>
+            <a class="booth" href="https://isjoker1031.booth.pm/items/9291151" target="_blank" rel="noopener">BOOTH ¥1,500</a>
+            <a class="itch" href="https://ishiharaworks.itch.io/sakura-spring-stream-kit-starting-soon-brb-ending-screens-overlay-webcam-chat" target="_blank" rel="noopener">itch $12</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>使い方はかんたん<small>専門知識ゼロ・だいたい2分</small></h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h4>HTMLを開く</h4><p>画面・文字・テーマを選んで「OBS用URLをコピー」を押すだけ。</p></div>
+      <div class="step"><div class="n">2</div><h4>OBSに貼る</h4><p>ソース → ブラウザ → URLを貼り付け、幅1920 / 高1080に設定。</p></div>
+      <div class="step"><div class="n">3</div><h4>カメラを重ねる</h4><p>その上に実際のカメラ・チャットを重ねれば完成。</p></div>
+    </div>
+    <div class="feats">
+      <span class="feat"><b>4画面</b>（Starting Soon / BRB / Ending / ゲーム）</span>
+      <span class="feat"><b>Webカメラ枠・チャット・ゴールバー</b></span>
+      <span class="feat"><b>日本語 / 英語</b> 編集可</span>
+      <span class="feat"><b>各3テーマ</b></span>
+      <span class="feat"><b>商用配信・収益化OK</b></span>
+    </div>
+  </section>
+
+  <section>
+    <div class="ctaband">
+      <h2>まずは無料で、動きを試す。<small>気に入ったら ¥1,500 / $12 のフル版へ。</small></h2>
+      <div class="heroBtns"><a class="btn primary" href="#kits">🎁 無料お試し版を選ぶ</a></div>
+    </div>
+  </section>
+</div>
+
+<footer><div class="wrap">
+  <div class="fcols">
+    <div>
+      <div class="brand" style="font-size:17px;margin-bottom:6px">どんぐり<span style="color:var(--gold)">ラボ</span></div>
+      <div style="color:var(--mut);font-size:13px">配信者・VTuber向けの動く配信素材。<br>Ishihara Asset Forge (Donguri Lab)</div>
+    </div>
+    <div class="flinks">
+      <a href="https://isjoker1031.booth.pm/" target="_blank" rel="noopener">BOOTH</a>
+      <a href="https://ishiharaworks.itch.io/" target="_blank" rel="noopener">itch.io</a>
+      <a href="https://www.pixiv.net/users/127773656" target="_blank" rel="noopener">Pixiv</a>
+      <a href="https://x.com/pgpg399" target="_blank" rel="noopener">X / @pgpg399</a>
+    </div>
+  </div>
+  <p class="note">※ 映像はプログラム（HTML5 canvas）で描画しています。画像生成AIは不使用。コードの作成にAI支援を利用し、制作者が内容を確認しています。ライセンス：個人・商用配信／動画OK、収益化OK、クレジット任意。ファイルの再配布・転売はご遠慮ください。</p>
+</div></footer>
+</body>
+</html>

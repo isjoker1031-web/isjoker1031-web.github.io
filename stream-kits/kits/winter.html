@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冬・雪の夜 配信画面 | Cozy Winter Night Stream Screens (OBS)</title>
+<style>
+  :root{
+    --amber:#ffd9a0; --amber2:#ffb86b; --cool:#bfe0ff; --ice:#e6f3ff;
+    --accent:#4a86c8; --panelline:rgba(180,214,255,.8);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif}
+  html,body{width:100%;height:100%;overflow:hidden;background:#070b16}
+  #stage{position:fixed;inset:0;width:1920px;height:1080px;transform-origin:top left}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+  .ui{position:absolute;inset:0}
+  .band-top{position:absolute;top:0;left:0;right:0;height:92px;background:rgba(0,0,0,.42);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .band-top b{color:#fff;font-weight:900;font-size:28px;letter-spacing:.04em}
+  .band-top small{color:var(--cool);font-size:19px;letter-spacing:.14em}
+  .band-bot{position:absolute;bottom:0;left:0;right:0;height:66px;background:linear-gradient(90deg,var(--accent),#6aa8e0);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:23px;letter-spacing:.02em}
+  .left{position:absolute;left:300px;top:230px;color:#fff}
+  .sub{color:var(--cool);font-size:44px;font-weight:900;letter-spacing:.28em;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+  .main{font-size:104px;font-weight:900;line-height:1;margin-top:14px;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+  .note{font-size:30px;color:#e4edf7;margin-top:26px;font-weight:700}
+  .count{display:inline-block;margin-top:30px;background:var(--accent);color:#fff;font-weight:900;
+    font-size:50px;padding:14px 34px;border-radius:18px;letter-spacing:.08em}
+  .cam{position:absolute;right:150px;top:470px;width:470px;height:330px;border-radius:20px;
+    background:rgba(10,16,30,.68);border:3px solid var(--panelline);box-shadow:0 0 0 7px rgba(255,255,255,.08)}
+  .cam::before{content:"";position:absolute;left:14px;top:14px;width:58px;height:58px;
+    border:5px solid var(--amber2);border-right:none;border-bottom:none;border-radius:16px 0 0 0;opacity:.95}
+  .cam span{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:var(--cool);font-weight:800;font-size:23px;letter-spacing:.06em}
+  .chat{position:absolute;right:150px;top:830px;width:470px;height:150px;border-radius:18px;
+    background:rgba(10,16,30,.66);border:2px solid rgba(180,214,255,.5);padding:16px 20px;color:#fff}
+  .chat h4{color:var(--amber);font-size:20px;margin-bottom:8px}
+  .chat .row{font-size:19px;margin:3px 0}.chat .u{color:var(--cool);font-weight:800;margin-right:8px}
+  .goal{position:absolute;left:300px;bottom:150px;width:760px;color:#fff}
+  .goal b{font-size:23px;color:var(--cool);font-weight:800}
+  .bar{margin-top:8px;height:34px;border-radius:17px;background:rgba(0,0,0,.5);
+    border:2px solid rgba(180,214,255,.6);overflow:hidden}
+  .bar>i{display:block;height:100%;width:85%;background:linear-gradient(90deg,var(--amber2),var(--amber));border-radius:17px}
+  .game{position:absolute;left:150px;top:150px;width:1080px;height:750px;border-radius:18px;
+    background:rgba(8,12,24,.52);border:3px solid rgba(180,214,255,.6);
+    display:flex;align-items:center;justify-content:center;color:rgba(200,224,255,.45);font-size:60px;font-weight:900;letter-spacing:.06em}
+  .hide{display:none!important}
+  #panel{position:fixed;top:12px;left:12px;z-index:9;background:#0f1626;color:#eee;
+    padding:14px 16px;border-radius:12px;font-size:14px;width:290px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  #panel h3{font-size:15px;margin-bottom:10px;color:var(--cool)}
+  #panel label{display:block;margin:8px 0 3px;font-size:12px;color:#9fb3cc}
+  #panel input,#panel select{width:100%;padding:7px 9px;border-radius:7px;border:1px solid #2a3850;background:#16203200;background:#162032;color:#fff}
+  #panel .row2{display:flex;gap:8px}#panel .row2>*{flex:1}
+  #panel button{width:100%;margin-top:12px;padding:10px;border:none;border-radius:8px;background:var(--amber2);color:#2a1600;font-weight:800;cursor:pointer}
+  #panel .hint{font-size:11px;color:#8296ad;margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="fx"></canvas>
+  <div class="ui">
+    <div class="band-top"><small id="bsub">ANIMATED · OBS · VTUBER · ココフォリア</small><b>冬・雪の夜 配信キット — COZY WINTER NIGHT STREAM KIT</b></div>
+    <div class="left">
+      <div class="sub" id="sub">雪 の 夜</div>
+      <div class="main" id="main">STARTING SOON</div>
+      <div class="note" id="note">まもなく配信をはじめます</div>
+      <div class="count" id="count">05 : 00</div>
+    </div>
+    <div class="game hide" id="game">YOUR GAME</div>
+    <div class="cam"><span id="camlabel">YOUR CAMERA</span></div>
+    <div class="chat">
+      <h4>● LIVE CHAT</h4>
+      <div class="row"><span class="u">yuki_haru</span>雪きれい…！</div>
+      <div class="row"><span class="u">mochi_333</span>あったかい配信すき</div>
+      <div class="row"><span class="u">kota_vt</span>この雰囲気最高</div>
+    </div>
+    <div class="goal" id="goalwrap"><b id="goal">FOLLOWER GOAL&nbsp;&nbsp;128 / 150</b><div class="bar"><i id="goalfill"></i></div></div>
+    <div class="band-bot">Starting Soon · BRB · Ending · Overlay · Webcam · Alerts · Chat · Goal Bar — 全部"冬"で統一</div>
+  </div>
+</div>
+
+<div id="panel">
+  <h3>冬・雪の夜 配信画面メーカー</h3>
+  <label>画面 Screen</label>
+  <select id="pScreen">
+    <option value="starting">Starting Soon（開始待ち）</option>
+    <option value="brb">Be Right Back（離席）</option>
+    <option value="ending">Ending（終了）</option>
+    <option value="game">Gaming Overlay</option>
+  </select>
+  <label>メイン文字 Main</label><input id="pMain" value="STARTING SOON">
+  <label>サブ文字 Sub</label><input id="pSub" value="雪 の 夜">
+  <label>補足 Note</label><input id="pNote" value="まもなく配信をはじめます">
+  <div class="row2"><div><label>カウント(分)</label><input id="pMin" value="5"></div><div><label>テーマ</label>
+    <select id="pTheme"><option value="night">雪夜(藍)</option><option value="aurora">オーロラ(碧)</option><option value="cabin">窓明かり(琥珀)</option></select></div></div>
+  <button id="pCopy">OBS用URLをコピー</button>
+  <div class="hint">OBS → ソース → ブラウザ → このURLを貼り、幅1920×高1080に。<br>※本番は末尾に &obs=1 を付けると編集UIが消えます。</div>
+</div>
+
+<script>
+const q=new URLSearchParams(location.search);
+const $=id=>document.getElementById(id);
+const THEMES={
+  night:{bg0:[12,20,44],bg1:[24,34,60],glow:'rgba(120,170,255,.4)',aurora:false,moon:true},
+  aurora:{bg0:[8,20,34],bg1:[14,40,46],glow:'rgba(90,230,190,.4)',aurora:true,moon:true},
+  cabin:{bg0:[20,22,40],bg1:[48,34,30],glow:'rgba(255,180,100,.5)',aurora:false,moon:false}};
+let state={screen:'starting',main:'STARTING SOON',sub:'雪 の 夜',note:'まもなく配信をはじめます',min:5,theme:'night'};
+for(const k of ['screen','main','sub','note','theme']) if(q.get(k)!=null) state[k]=q.get(k);
+if(q.get('min')!=null) state.min=+q.get('min');
+const OBS=q.get('obs')==='1';
+
+function applyScreen(){
+  const s=state.screen;
+  $('main').textContent=state.main; $('sub').textContent=state.sub; $('note').textContent=state.note;
+  $('sub').style.display=state.sub?'block':'none';
+  $('count').classList.toggle('hide', s!=='starting');
+  $('game').classList.toggle('hide', s!=='game');
+  $('goalwrap').classList.toggle('hide', s==='ending');
+}
+function fmt(t){const m=Math.floor(t/60),ss=Math.floor(t%60);return String(m).padStart(2,'0')+' : '+String(ss).padStart(2,'0');}
+let remain=state.min*60;
+setInterval(()=>{ if(state.screen==='starting'){ remain=Math.max(0,remain-1); $('count').textContent=fmt(remain);} },1000);
+$('count').textContent=fmt(remain);
+
+const cv=$('fx'),cx=cv.getContext('2d'); let W=1920,H=1080;
+function resize(){cv.width=W;cv.height=H;} resize();
+function fitStage(){const sx=innerWidth/1920,sy=innerHeight/1080,s=Math.min(sx,sy);
+  $('stage').style.transform='scale('+s+')';}
+addEventListener('resize',fitStage); fitStage();
+let snow=[],far=[],sparks=[],auroraPhase=0;
+for(let i=0;i<140;i++)snow.push({x:Math.random()*W,y:Math.random()*H,r:1.5+Math.random()*4.5,
+  vx:-.3-Math.random()*.7,vy:.6+Math.random()*1.4,sw:Math.random()*6.28,sws:.01+Math.random()*.03,a:.4+Math.random()*.6});
+for(let i=0;i<60;i++)far.push({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.4,vy:.15+Math.random()*.35,a:.2+Math.random()*.3});
+for(let i=0;i<50;i++)sparks.push({x:Math.random()*W,y:Math.random()*H*.6,r:Math.random()*1.6+.6,a:Math.random(),va:(Math.random()*.02+.004)});
+function draw(){
+  const T=THEMES[state.theme];
+  const g=cx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,`rgb(${T.bg0.join(',')})`);g.addColorStop(1,`rgb(${T.bg1.join(',')})`);
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  // aurora ribbons
+  if(T.aurora){auroraPhase+=.006;cx.save();cx.globalCompositeOperation='lighter';
+    for(let b=0;b<3;b++){const yy=180+b*70;cx.beginPath();
+      for(let x=0;x<=W;x+=24){const y=yy+Math.sin(x*.004+auroraPhase+b)*46+Math.sin(x*.011+auroraPhase*1.6)*20;
+        if(x===0)cx.moveTo(x,y);else cx.lineTo(x,y);}
+      cx.lineTo(W,0);cx.lineTo(0,0);cx.closePath();
+      const ag=cx.createLinearGradient(0,yy-80,0,yy+120);
+      ag.addColorStop(0,'rgba(90,230,180,0)');ag.addColorStop(.5,`rgba(${b?90:120},${230},${b?255:180},.10)`);ag.addColorStop(1,'rgba(90,230,180,0)');
+      cx.fillStyle=ag;cx.fill();}
+    cx.restore();}
+  // moon
+  if(T.moon){cx.save();const mg=cx.createRadialGradient(1580,190,10,1580,190,140);
+    mg.addColorStop(0,'rgba(235,245,255,.95)');mg.addColorStop(.5,'rgba(200,224,255,.3)');mg.addColorStop(1,'rgba(200,224,255,0)');
+    cx.fillStyle=mg;cx.beginPath();cx.arc(1580,190,140,0,6.28);cx.fill();
+    cx.fillStyle='rgba(240,248,255,.97)';cx.beginPath();cx.arc(1580,190,60,0,6.28);cx.fill();cx.restore();}
+  // bottom glow
+  const rg=cx.createRadialGradient(W/2,H+80,80,W/2,H+80,900);
+  rg.addColorStop(0,T.glow);rg.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=rg;cx.fillRect(0,0,W,H);
+  // twinkle stars
+  for(const s of sparks){s.a+=s.va;const al=(Math.sin(s.a)*.5+.5);cx.globalAlpha=al*.8;
+    cx.fillStyle='#eaf3ff';cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.28);cx.fill();}
+  cx.globalAlpha=1;
+  // far snow
+  for(const d of far){d.y+=d.vy;if(d.y>H+4){d.y=-4;d.x=Math.random()*W;}
+    cx.globalAlpha=d.a;cx.fillStyle='#cfe3ff';cx.beginPath();cx.arc(d.x,d.y,d.r,0,6.28);cx.fill();}
+  cx.globalAlpha=1;
+  // near snow
+  for(const p of snow){p.sw+=p.sws;p.x+=p.vx+Math.sin(p.sw)*.6;p.y+=p.vy;
+    if(p.y>H+6){p.y=-6;p.x=Math.random()*W;}if(p.x<-6)p.x=W+6;
+    cx.globalAlpha=p.a;cx.fillStyle='#ffffff';cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.fill();}
+  cx.globalAlpha=1;
+  requestAnimationFrame(draw);
+}
+draw();
+
+function syncPanel(){ $('pScreen').value=state.screen;$('pMain').value=state.main;$('pSub').value=state.sub;
+  $('pNote').value=state.note;$('pMin').value=state.min;$('pTheme').value=state.theme; applyScreen(); }
+function presetFor(s){
+  if(s==='starting')return{main:'STARTING SOON',sub:'雪 の 夜',note:'まもなく配信をはじめます'};
+  if(s==='brb')return{main:'BE RIGHT BACK',sub:'ちょっと一息',note:'少々お待ちください'};
+  if(s==='ending')return{main:'THANK YOU!',sub:'ご視聴ありがとうございました',note:'またね ・ Follow → @your_name'};
+  return{main:'YOUR GAME',sub:'',note:''};
+}
+['pMain','pSub','pNote','pMin'].forEach(id=>$(id).addEventListener('input',()=>{
+  state.main=$('pMain').value;state.sub=$('pSub').value;state.note=$('pNote').value;state.min=+$('pMin').value||0;
+  remain=state.min*60;applyScreen();}));
+$('pScreen').addEventListener('change',()=>{state.screen=$('pScreen').value;const p=presetFor(state.screen);
+  Object.assign(state,p);remain=state.min*60;syncPanel();});
+$('pTheme').addEventListener('change',()=>{state.theme=$('pTheme').value;});
+$('pCopy').addEventListener('click',()=>{const u=new URL(location.href.split('?')[0]);
+  u.searchParams.set('screen',state.screen);u.searchParams.set('main',state.main);u.searchParams.set('sub',state.sub);
+  u.searchParams.set('note',state.note);u.searchParams.set('min',state.min);u.searchParams.set('theme',state.theme);u.searchParams.set('obs','1');
+  navigator.clipboard.writeText(u.toString()).then(()=>{$('pCopy').textContent='コピーしました！';setTimeout(()=>$('pCopy').textContent='OBS用URLをコピー',1500);});});
+
+if(OBS){ $('panel').classList.add('hide'); }
+syncPanel();
+</script>
+</body>
+</html>
